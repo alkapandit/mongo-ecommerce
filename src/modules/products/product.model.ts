@@ -28,7 +28,12 @@ const dimensionsSchema = new Schema(
 
 const productSchema = new Schema(
   {
-    sellerId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    sellerId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
     name: { type: String, required: true },
     description: { type: String },
 
@@ -49,7 +54,12 @@ const productSchema = new Schema(
     isActive: { type: Boolean, default: true },
     isFeatured: { type: Boolean, default: false },
 
-    categoryId: { type: Schema.Types.ObjectId, ref: "Category", required: true, index: true },
+    categoryId: {
+      type: Schema.Types.ObjectId,
+      ref: "Category",
+      required: true,
+      index: true,
+    },
     subCategoryId: { type: Schema.Types.ObjectId, ref: "Category" },
 
     variants: { type: [productVariantSchema], default: [] },

@@ -4,8 +4,17 @@ export type AddressType = "HOME" | "OFFICE" | "WAREHOUSE";
 
 const addressSchema = new Schema(
   {
-    userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    type: { type: String, enum: ["HOME", "OFFICE", "WAREHOUSE"], required: true },
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
+    type: {
+      type: String,
+      enum: ["HOME", "OFFICE", "WAREHOUSE"],
+      required: true,
+    },
 
     addressLine1: { type: String, required: true },
     addressLine2: { type: String },

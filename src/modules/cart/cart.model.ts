@@ -11,7 +11,12 @@ const cartItemSchema = new Schema(
 
 const cartSchema = new Schema(
   {
-    userId: { type: Schema.Types.ObjectId, ref: "User", required: true, unique: true },
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      unique: true,
+    },
     cartItems: { type: [cartItemSchema], default: [] },
   },
   { timestamps: true },
