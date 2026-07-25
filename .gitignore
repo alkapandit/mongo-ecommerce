@@ -1,0 +1,16 @@
+node_modules/
+dist/
+package-lock.json
+
+.env.local
+.env.dev
+.env.uat/sit
+.env.prod
+.env.test
+.claude/
+
+# Ignore auto-generated Prisma client files
+# /src/generated/prisma
+
+# Ensure migrations are committed
+!/prisma/migrations
