@@ -5,6 +5,17 @@ import {
 } from "./product.types";
 import { Product } from "./product.model";
 import { ApiError } from "../../common/utils/apiError.util";
+import redis from "../../common/config/redis";
+
+const PRODUCTS_CACHE_TTL_SECONDS = 60;
+const PRODUCT_CACHE_TTL_SECONDS = 60;
+
+const invalidateProductsCache = async () => {
+  const keys = await redis.keys("products:*");
+  if (keys.length) {
+    await redis.del(...keys);
+  }
+};
 
 export const getAllProducts = async (data: ProductSearchQueryInput) => {
   const {
@@ -22,6 +33,12 @@ export const getAllProducts = async (data: ProductSearchQueryInput) => {
 
   const min = minPrice ? Number(minPrice) : undefined;
   const max = maxPrice ? Number(maxPrice) : undefined;
+
+  const cacheKey = `products:${JSON.stringify({ search, category, pageNumber, limitNumber, min, max })}`;
+  const cached = await redis.get(cacheKey);
+  if (cached) {
+    return JSON.parse(cached);
+  }
 
   const where: Record<string, unknown> = {
     ...(search && {
@@ -49,7 +66,7 @@ export const getAllProducts = async (data: ProductSearchQueryInput) => {
     Product.countDocuments(where),
   ]);
 
-  return {
+  const result = {
     data: products,
     meta: {
       total,
@@ -58,14 +75,36 @@ export const getAllProducts = async (data: ProductSearchQueryInput) => {
       totalPages: Math.ceil(total / limitNumber),
     },
   };
+
+  await redis.set(
+    cacheKey,
+    JSON.stringify(result),
+    "EX",
+    PRODUCTS_CACHE_TTL_SECONDS,
+  );
+
+  return result;
 };
 
 export const getProductById = async (id: string) => {
+  const cacheKey = `product:${id}`;
+  const cached = await redis.get(cacheKey);
+  if (cached) {
+    return JSON.parse(cached);
+  }
+
   const product = await Product.findById(id);
 
   if (!product) {
     throw new ApiError(404, "Product not found!");
   }
+
+  await redis.set(
+    cacheKey,
+    JSON.stringify(product),
+    "EX",
+    PRODUCT_CACHE_TTL_SECONDS,
+  );
 
   return product;
 };
@@ -99,6 +138,8 @@ export const addProducts = async (products: AddProductInput[]) => {
   }));
 
   const result = await Product.insertMany(docs);
+
+  await invalidateProductsCache();
 
   return result;
 };
@@ -135,6 +176,9 @@ export const updateProduct = async (product: UpdateProductInput) => {
     { new: true },
   );
 
+  await redis.del(`product:${product.id}`);
+  await invalidateProductsCache();
+
   return updatedProduct;
 };
 
@@ -155,5 +199,10 @@ export const deleteProduct = async (ids: string[]) => {
     throw new ApiError(404, `Products not found: ${missing.join(", ")}`);
   }
 
-  return Product.deleteMany({ _id: { $in: ids } });
+  const result = await Product.deleteMany({ _id: { $in: ids } });
+
+  await redis.del(...ids.map((id) => `product:${id}`));
+  await invalidateProductsCache();
+
+  return result;
 };

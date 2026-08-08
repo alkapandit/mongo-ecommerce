@@ -5,7 +5,6 @@ import { sendResponse } from "../../common/utils/apiResponse.util";
 import { asyncHandler } from "../../common/utils/asyncHandler.util";
 
 export const register = asyncHandler(async (req: Request, res: Response) => {
-  console.log("req: ", req.body);
   const user = await AuthService.register(req?.body);
 
   sendResponse({

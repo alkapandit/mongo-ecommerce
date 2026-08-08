@@ -5,6 +5,7 @@ dotenv.config({ path: ".env.local", override: true });
 
 import app from "./app";
 import { connectDB } from "./common/config/db";
+import redis from "./common/config/redis";
 
 const PORT = process.env.PORT;
 
@@ -13,6 +14,8 @@ const startServer = async () => {
   try {
     await connectDB();
     console.log("✅ Database Connected (MongoDB)");
+
+    await redis.ping();
 
     app.listen(PORT, () => {
       console.log(`🚀 Server running on http://localhost:${PORT}`);

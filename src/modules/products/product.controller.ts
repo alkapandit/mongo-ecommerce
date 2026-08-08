@@ -58,7 +58,6 @@ export const updateProduct = asyncHandler(
 
 export const deleteProduct = asyncHandler(
   async (req: Request, res: Response) => {
-    console.log("req?.body===", req?.body);
     const products = await ProductServices.deleteProduct(req?.body?.id);
     sendResponse({
       res,

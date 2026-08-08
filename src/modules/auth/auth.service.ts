@@ -5,12 +5,15 @@ import nodemailer from "nodemailer";
 import {
   generateAccessToken,
   generateRefreshToken,
+  storeRefreshToken,
+  getStoredRefreshToken,
+  deleteRefreshToken,
 } from "../../common/utils/token.util";
 import { User } from "../users/user.model";
 import { ApiError } from "../../common/utils/apiError.util";
 import { HTTP_STATUS } from "../../constants/httpStatus.constant";
 import { LoginInput, RegisterInput } from "./auth.types";
-import { generateOTP } from "../../common/utils/otp.util";
+import { generateOTP, setOtp, getOtp, deleteOtp } from "../../common/utils/otp.util";
 
 const transporter = nodemailer.createTransport({
   host: process.env.EMAIL_HOST, // e.g. "smtp.xyz.com"
@@ -106,10 +109,7 @@ export const login = async (data: LoginInput) => {
 
     const hashRefreshToken = await bcrypt.hash(refreshToken, 10);
 
-    await User.updateOne(
-      { _id: user._id },
-      { refreshToken: hashRefreshToken },
-    );
+    await storeRefreshToken(user.id, hashRefreshToken);
 
     return {
       user: { email: user?.email, role: user?.role },
@@ -127,7 +127,9 @@ export const login = async (data: LoginInput) => {
   }
 };
 
-export const logout = async (userId: string) => {};
+export const logout = async (userId: string) => {
+  await deleteRefreshToken(userId);
+};
 
 export const refreshToken = async (data: any) => {
   const { refreshToken } = data;
@@ -141,10 +143,23 @@ export const refreshToken = async (data: any) => {
       process.env.REFRESH_TOKEN_SECRET!,
     ) as { userId: string };
 
+    const storedHash = await getStoredRefreshToken(decoded.userId);
+    if (!storedHash) {
+      throw new ApiError(401, "Refresh token expired or invalid!");
+    }
+
+    const isValid = await bcrypt.compare(refreshToken, storedHash);
+    if (!isValid) {
+      throw new ApiError(401, "Invalid refresh token!");
+    }
+
     const newAccessToken = generateAccessToken(decoded?.userId);
 
     return newAccessToken;
   } catch (error) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
     console.error("Error in refreshing access token!");
     throw new ApiError(500, "Falied to refresh token!");
   }
@@ -164,7 +179,6 @@ export const sendEmailOtp = async (email: string) => {
 
   try {
     const otp = generateOTP().toString();
-    const expiry = new Date(Date.now() + 10 * 60 * 1000);
 
     const otpSent = await transporter.sendMail({
       from: process.env.EMAIL_USER,
@@ -183,31 +197,26 @@ export const sendEmailOtp = async (email: string) => {
       throw new ApiError(500, "Email could not be delivered");
     }
 
-    const result = await User.findOneAndUpdate(
-      { email },
-      { emailOtp: otp, otpExpiry: expiry },
-      { new: true },
-    );
+    await setOtp(`email:${email}`, otp);
 
-    return result;
+    return { email };
   } catch (error) {
     console.log("error: ", error);
   }
 };
 
 export const verifyEmailOtp = async (email: string, otp: string) => {
-  const user = await User.findOne({ email });
+  const storedOtp = await getOtp(`email:${email}`);
 
-  if (!user || user?.emailOtp !== otp) {
-    throw new ApiError(400, "Invalid OTP!");
+  if (!storedOtp || storedOtp !== otp) {
+    throw new ApiError(400, "Invalid or expired OTP!");
   }
-  if (!user?.otpExpiry || user?.otpExpiry < new Date()) {
-    throw new ApiError(400, "OTP Expired!");
-  }
+
+  await deleteOtp(`email:${email}`);
 
   const result = await User.findOneAndUpdate(
     { email },
-    { isEmailVerified: true, emailOtp: null, otpExpiry: null },
+    { isEmailVerified: true },
     { new: true },
   );
 

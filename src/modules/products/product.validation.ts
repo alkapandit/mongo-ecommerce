@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+const objectIdValidation = z
+  .string()
+  .regex(/^[0-9a-fA-F]{24}$/, "Invalid ID format");
+
 const variantOptionValidation = z.object({
   value: z.string(),
   price: z.number().optional(),
@@ -29,9 +33,9 @@ export const addProductValidationSchema = z.array(
 
     discountPrice: z.number().optional(),
 
-    categoryId: z.string().min(1, "Category is required"),
+    categoryId: objectIdValidation,
 
-    subCategoryId: z.string().optional(),
+    subCategoryId: objectIdValidation.optional(),
 
     brand: z.string().optional(),
 
@@ -55,7 +59,7 @@ export const addProductValidationSchema = z.array(
 
     variants: z.array(productVariantValidation).optional(),
 
-    createdBy: z.string().min(1, "createdBy is required"),
+    createdBy: objectIdValidation,
   }),
 );
 
@@ -69,9 +73,9 @@ export const updateProductValidationSchema = z.object({
 
   discountPrice: z.number().optional(),
 
-  categoryId: z.string().optional(),
+  categoryId: objectIdValidation.optional(),
 
-  subCategoryId: z.string().optional(),
+  subCategoryId: objectIdValidation.optional(),
 
   brand: z.string().optional(),
 
@@ -93,7 +97,7 @@ export const updateProductValidationSchema = z.object({
 
   variants: z.array(productVariantValidation).optional(),
 
-  createdBy: z.string().optional(),
+  createdBy: objectIdValidation.optional(),
 });
 
 export const deleteProductValidationSchema = z.object({
