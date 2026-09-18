@@ -2,7 +2,6 @@ import { Router } from "express";
 import {
   validateBody,
   validateParam,
-  validateQuery,
 } from "../../common/middlewares/validation.middleware";
 import * as ProductController from "./product.controller";
 import {

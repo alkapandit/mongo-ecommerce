@@ -33,13 +33,24 @@ export const validateParam = (
   next();
 };
 
-export const validateQuery = (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  if (!req.query) {
-    return next(new ApiError(400, "Invalid request query!"));
-  }
-  next();
+export const validateQuery = (schema: ZodSchema) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const validated = schema.parse(req.query);
+
+      // Express 5 exposes req.query as a getter, so it can't be reassigned.
+      // Store the parsed copy for controllers that want typed values.
+      (req as any).validatedQuery = validated;
+
+      next();
+    } catch (error: any) {
+      return next(
+        new ApiError(
+          400,
+          error?.issues?.map((e: any) => e.message).join(", ") ||
+            "Validation error",
+        ),
+      );
+    }
+  };
 };

@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import { JwtPayload } from "jsonwebtoken";
-import { NextFunction, Request } from "express";
+import { NextFunction, Request, Response } from "express";
 
 import { User } from "../../modules/users/user.model";
 import { ApiError } from "../utils/apiError.util";
@@ -38,3 +38,19 @@ export const verifyJWT = asyncHandler(
     next();
   },
 );
+
+/**
+ * Must run after verifyJWT. Allows the request only if the user's role is
+ * one of the given roles.
+ */
+export const requireRole = (...roles: string[]) => {
+  return (req: Request, _res: Response, next: NextFunction) => {
+    const role = (req as any).user?.role;
+
+    if (!role || !roles.includes(role)) {
+      return next(new ApiError(403, "You are not allowed to perform this action!"));
+    }
+
+    next();
+  };
+};
