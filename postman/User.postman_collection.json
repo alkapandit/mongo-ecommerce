@@ -1,0 +1,84 @@
+{
+  "info": {
+    "name": "E-Commerce - User",
+    "description": "Requires Authorization (Bearer {{accessToken}} from the environment, set by Auth > Login).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Profile",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"{{userId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/user/profile",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "user",
+            "profile"
+          ]
+        },
+        "description": "NOTE: reads the target userId from the request BODY, not the authenticated token (user.controller.ts) -- as written, any logged-in user can pass another user's id. Flag if you'd like this changed to use the JWT's own id instead."
+      },
+      "response": []
+    },
+    {
+      "name": "Update Profile",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"firstName\": \"Alka\",\n  \"lastName\": \"Pandit\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/user/update",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "user",
+            "update"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  }
+}

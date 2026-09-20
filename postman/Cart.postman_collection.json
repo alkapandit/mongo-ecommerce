@@ -1,0 +1,188 @@
+{
+  "info": {
+    "name": "E-Commerce - Cart",
+    "description": "Requires Authorization (Bearer {{accessToken}} from the environment). NOTE: route param meaning is inconsistent in the current code (cart.routes.ts) -- GET /cart/:id expects the CART's own _id ({{cartId}}), while PUT /cart/update/:id and DELETE /cart/:id expect a CART ITEM's _id ({{cartItemId}}). Kept as-is here to match the live API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get My Cart",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/cart",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cart"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const body = pm.response.json();",
+              "  const id = body.data?.id || body.data?._id;",
+              "  if (id) pm.environment.set(\"cartId\", id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add Item To Cart",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/cart/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cart",
+            "create"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200 || pm.response.code === 201) {",
+              "  const body = pm.response.json();",
+              "  const id = body.data?._id;",
+              "  if (id) pm.environment.set(\"cartItemId\", id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update Cart Item",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/cart/update/:id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cart",
+            "update",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{cartItemId}}"
+            }
+          ]
+        },
+        "description": "quantity: 0 removes the item."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Cart By Cart Id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/cart/:id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cart",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{cartId}}"
+            }
+          ]
+        },
+        "description": "Uses the CART's own _id, not a cart item id."
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Cart Item",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/cart/:id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cart",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{cartItemId}}"
+            }
+          ]
+        },
+        "description": "Uses a CART ITEM's _id, not the cart's own id."
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  }
+}

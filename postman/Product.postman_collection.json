@@ -1,0 +1,205 @@
+{
+  "info": {
+    "name": "E-Commerce - Product",
+    "description": "Requires Authorization (Bearer {{accessToken}} from the environment). createdBy must be a valid User _id (use the seller account's {{userId}}).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get All Products",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/product?page=1&limit=10&search=&category=&minPrice=&maxPrice=",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "product"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1",
+              "disabled": false
+            },
+            {
+              "key": "limit",
+              "value": "10",
+              "disabled": false
+            },
+            {
+              "key": "search",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "category",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "minPrice",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "maxPrice",
+              "value": "",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Product By Id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/product/:id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "product",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{productId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Add Products",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "[\n  {\n    \"name\": \"Classic Cotton T-Shirt\",\n    \"description\": \"100% cotton, regular fit\",\n    \"price\": 799,\n    \"discountPrice\": 599,\n    \"categoryId\": \"{{categoryId}}\",\n    \"brand\": \"Acme\",\n    \"sku\": \"TSHIRT-001\",\n    \"stock\": 100,\n    \"images\": [\n      \"https://example.com/images/tshirt-front.jpg\"\n    ],\n    \"isActive\": true,\n    \"isFeatured\": false,\n    \"tags\": [\n      \"clothing\",\n      \"men\"\n    ],\n    \"variants\": [\n      {\n        \"name\": \"Size\",\n        \"options\": [\n          {\n            \"value\": \"M\",\n            \"stock\": 40\n          },\n          {\n            \"value\": \"L\",\n            \"stock\": 60\n          }\n        ]\n      }\n    ],\n    \"createdBy\": \"{{userId}}\"\n  }\n]",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/product/add",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "product",
+            "add"
+          ]
+        },
+        "description": "Body is an ARRAY -- you can create multiple products in one call. Requires a valid categoryId; create one from the Category collection first."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200 || pm.response.code === 201) {",
+              "  const body = pm.response.json();",
+              "  const id = body.data?.[0]?._id;",
+              "  if (id) pm.environment.set(\"productId\", id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update Product",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"{{productId}}\",\n  \"name\": \"Classic Cotton T-Shirt\",\n  \"price\": 799,\n  \"discountPrice\": 549,\n  \"stock\": 90,\n  \"isActive\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/product/update",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "product",
+            "update"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Products",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": [\n    \"{{productId}}\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/product/delete",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "product",
+            "delete"
+          ]
+        },
+        "description": "id is an array of product ids to delete."
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  }
+}

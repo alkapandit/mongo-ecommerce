@@ -1,0 +1,240 @@
+{
+  "info": {
+    "name": "E-Commerce - Order",
+    "description": "Requires Authorization (Bearer {{accessToken}} from the environment). '/seller' and PATCH '/:id/status' additionally require role SELLER, BOTH, or ADMIN on the logged-in account (requireRole in order.routes.ts).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Place Order",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"addressId\": \"{{addressId}}\",\n  \"idempotencyKey\": \"{{$guid}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/order",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "order"
+          ]
+        },
+        "description": "idempotencyKey is optional but recommended -- {{$guid}} generates a fresh random UUID each send via Postman's dynamic variables. Re-sending the exact same idempotencyKey for the same user returns the original order instead of creating a new one. Cart must be non-empty and addressId must belong to the logged-in user."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201 || pm.response.code === 200) {",
+              "  const body = pm.response.json();",
+              "  const id = body.data?._id;",
+              "  if (id) pm.environment.set(\"orderId\", id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get My Orders",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/order?page=1&limit=10&status=PENDING_PAYMENT",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "order"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1",
+              "disabled": false
+            },
+            {
+              "key": "limit",
+              "value": "10",
+              "disabled": false
+            },
+            {
+              "key": "status",
+              "value": "PENDING_PAYMENT",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Seller Orders",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/order/seller?page=1&limit=10&status=PAID",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "order",
+            "seller"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1",
+              "disabled": false
+            },
+            {
+              "key": "limit",
+              "value": "10",
+              "disabled": false
+            },
+            {
+              "key": "status",
+              "value": "PAID",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Requires the logged-in user's role to be SELLER, BOTH, or ADMIN."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Order By Id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/order/:id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "order",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{orderId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cancel Order",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Changed my mind\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/order/:id/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "order",
+            ":id",
+            "cancel"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{orderId}}"
+            }
+          ]
+        },
+        "description": "Only allowed from PENDING_PAYMENT / PAID / PROCESSING (ALLOWED_TRANSITIONS in order.types.ts). Restocks items automatically."
+      },
+      "response": []
+    },
+    {
+      "name": "Update Order Status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"PROCESSING\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/order/:id/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "order",
+            ":id",
+            "status"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{orderId}}"
+            }
+          ]
+        },
+        "description": "Requires the logged-in user's role to be SELLER, BOTH, or ADMIN, and to own an item in this order (or be ADMIN). Valid next status depends on current status -- see ALLOWED_TRANSITIONS in order.types.ts (e.g. PENDING_PAYMENT -> PAID or CANCELLED; PAID -> PROCESSING or CANCELLED; PROCESSING -> SHIPPED or CANCELLED; SHIPPED -> DELIVERED)."
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  }
+}
