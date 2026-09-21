@@ -15,16 +15,18 @@ request is added to that module's collection file.
 | `Category.postman_collection.json` | `src/modules/category` |
 | `Cart.postman_collection.json` | `src/modules/cart` |
 | `Order.postman_collection.json` | `src/modules/orders` |
+| `Banner.postman_collection.json` | `src/modules/banner` |
 | `E-Commerce-App-Local.postman_environment.json` | shared variables (`baseUrl`, `accessToken`, and the various `*Id`s) used by **all** of the collections above |
 
-Modules with route files that aren't mounted in `src/app.ts` yet (`banner`,
-`discounts`, `notifications`, `payments`, `reviews`, `wishlists`) don't have
-a collection file yet — one will be added for each as it's wired up and
-working.
+`discounts`, `notifications`, `payments`, `reviews`, and `wishlists` don't
+have a collection file yet — as of now every file in each of those modules
+(`routes`, `controller`, `service`, `validation`, `types`) is still empty
+scaffolding with no working code, so there's nothing real to call. One will
+be added for each as it's actually implemented and mounted in `src/app.ts`.
 
 ## Import
 
-In Postman: **Import** -> select all 7 `*.postman_collection.json` files
+In Postman: **Import** -> select all `*.postman_collection.json` files
 plus the environment file (or drag the whole `postman/` folder in). Then
 pick **"E-Commerce App - Local"** from the environment dropdown, top right —
 this must be selected, since variables are shared *only* through this
@@ -79,3 +81,6 @@ Called out in the relevant request's own description too:
   `{{cartId}}` vs `{{cartItemId}}` to keep these straight.
 - **`Auth > Send Phone OTP`** calls a service function that's currently an
   empty stub — it returns success but does nothing.
+- **`Banner > Create/Update/Delete`** require the logged-in user's role to
+  be `ADMIN`. Nothing in the app currently signs a user up as `ADMIN` — set
+  a test user's `role` to `"ADMIN"` directly in MongoDB to try these.

@@ -1,0 +1,191 @@
+{
+  "info": {
+    "name": "E-Commerce - Banner",
+    "description": "Requires Authorization (Bearer {{accessToken}} from the environment) for Create/Update/Delete only -- those additionally require role ADMIN on the logged-in account. Get All / Get By Id are public.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get All Banners",
+      "auth": {
+        "type": "noauth"
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/banner?active=true&category=&placement=",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "banner"
+          ],
+          "query": [
+            {
+              "key": "active",
+              "value": "true",
+              "disabled": true
+            },
+            {
+              "key": "category",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "placement",
+              "value": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Public -- no Authorization needed. Filters are all optional."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Banner By Id",
+      "auth": {
+        "type": "noauth"
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/banner/:id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "banner",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{bannerId}}"
+            }
+          ]
+        },
+        "description": "Public -- no Authorization needed."
+      },
+      "response": []
+    },
+    {
+      "name": "Create Banner",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"imageUrl\": \"https://example.com/images/banner-diwali-sale.jpg\",\n  \"category\": \"SALE\",\n  \"placement\": \"HOME_TOP\",\n  \"active\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/banner/add",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "banner",
+            "add"
+          ]
+        },
+        "description": "Requires role ADMIN on the logged-in account (requireRole('ADMIN') in banner.routes.ts). Register/promote a user to role ADMIN directly in the database to test this, since no signup flow creates admins."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200 || pm.response.code === 201) {",
+              "  const body = pm.response.json();",
+              "  const id = body.data?._id;",
+              "  if (id) pm.environment.set(\"bannerId\", id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update Banner",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"{{bannerId}}\",\n  \"active\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/banner/update",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "banner",
+            "update"
+          ]
+        },
+        "description": "Requires role ADMIN. Only send the fields you want to change."
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Banner",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/banner/:id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "banner",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{bannerId}}"
+            }
+          ]
+        },
+        "description": "Requires role ADMIN."
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  }
+}

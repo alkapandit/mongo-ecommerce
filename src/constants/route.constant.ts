@@ -7,4 +7,5 @@ export const ROUTES = {
   CATEGORY: "/category",
   CART: "/cart",
   ORDER: "/order",
+  BANNER: "/banner",
 };

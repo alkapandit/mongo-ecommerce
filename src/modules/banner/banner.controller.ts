@@ -6,13 +6,13 @@ import * as BannerServices from "./banner.service";
 
 export const getAllBannerList = asyncHandler(
   async (req: Request, res: Response) => {
-    const result = await BannerServices.getAllBannerList();
+    const result = await BannerServices.getAllBannerList(req.query as any);
     sendResponse({
       res,
       data: result,
       success: true,
       statusCode: HTTP_STATUS.OK,
-      message: "Cart fetched successfully.",
+      message: "Banners fetched successfully.",
     });
   },
 );
@@ -20,53 +20,55 @@ export const getAllBannerList = asyncHandler(
 export const getBannerById = asyncHandler(
   async (req: Request, res: Response) => {
     const result = await BannerServices.getBannerById(
-      req?.params?.id as String,
+      req?.params?.id as string,
     );
     sendResponse({
       res,
       data: result,
       success: true,
       statusCode: HTTP_STATUS.OK,
-      message: "Cart fetched successfully.",
+      message: "Banner fetched successfully.",
     });
   },
 );
 
 export const addNewBanner = asyncHandler(
   async (req: Request, res: Response) => {
-    const result = await BannerServices.addNewBanner();
+    const result = await BannerServices.addNewBanner(req.body);
     sendResponse({
       res,
       data: result,
       success: true,
-      statusCode: HTTP_STATUS.OK,
-      message: "Cart fetched successfully.",
+      statusCode: HTTP_STATUS.CREATED,
+      message: "Banner created successfully.",
     });
   },
 );
 
 export const updateBanner = asyncHandler(
   async (req: Request, res: Response) => {
-    const result = await BannerServices.updateBanner();
+    const result = await BannerServices.updateBanner(req.body);
     sendResponse({
       res,
       data: result,
       success: true,
       statusCode: HTTP_STATUS.OK,
-      message: "Cart fetched successfully.",
+      message: "Banner updated successfully.",
     });
   },
 );
 
 export const deleteBanner = asyncHandler(
   async (req: Request, res: Response) => {
-    const result = await BannerServices.deleteBanner();
+    const result = await BannerServices.deleteBanner(
+      req?.params?.id as string,
+    );
     sendResponse({
       res,
       data: result,
       success: true,
       statusCode: HTTP_STATUS.OK,
-      message: "Cart fetched successfully.",
+      message: "Banner deleted successfully.",
     });
   },
 );
