@@ -17,13 +17,14 @@ request is added to that module's collection file.
 | `Order.postman_collection.json` | `src/modules/orders` |
 | `Banner.postman_collection.json` | `src/modules/banner` |
 | `Wishlist.postman_collection.json` | `src/modules/wishlists` |
+| `Discount.postman_collection.json` | `src/modules/discounts` |
 | `E-Commerce-App-Local.postman_environment.json` | shared variables (`baseUrl`, `accessToken`, and the various `*Id`s) used by **all** of the collections above |
 
-`discounts`, `notifications`, `payments`, and `reviews` don't have a
-collection file yet — as of now every file in each of those modules
-(`routes`, `controller`, `service`, `validation`, `types`) is still empty
-scaffolding with no working code, so there's nothing real to call. One will
-be added for each as it's actually implemented and mounted in `src/app.ts`.
+`notifications`, `payments`, and `reviews` don't have a collection file
+yet — as of now every file in each of those modules (`routes`, `controller`,
+`service`, `validation`, `types`) is still empty scaffolding with no working
+code, so there's nothing real to call. One will be added for each as it's
+actually implemented and mounted in `src/app.ts`.
 
 ## Import
 
@@ -65,6 +66,8 @@ To test seller-only endpoints (`Order > Get Seller Orders`,
 7. `Order > Get My Orders`, `Get Order By Id`, `Cancel Order`, etc.
 8. `Wishlist > Add To Wishlist` / `Get My Wishlist` / `Remove From Wishlist`
    (uses the same `{{productId}}`)
+9. `Discount > Create Discount` (as an ADMIN account, saves `{{discountId}}`),
+   then `Discount > Apply Coupon To My Cart` (as a buyer with items in cart)
 
 Most "create" requests have a test script that saves the new document's id
 into the environment automatically, so later requests — even in a different
@@ -90,3 +93,10 @@ Called out in the relevant request's own description too:
 - **`Wishlist > Remove From Wishlist`** takes the **product's** id in the
   URL (`DELETE /wishlist/:productId`), not the wishlist item's own `_id` —
   pass the same `{{productId}}` you added, not `{{wishlistItemId}}`.
+- **`Discount > Create/Update/Get All/Get By Id/Delete`** all require role
+  `ADMIN`, same caveat as Banner above. **`Discount > Apply Coupon`** is the
+  only buyer-facing endpoint — it computes the discount from the caller's
+  own cart on the server and does **not** yet consume `usageLimit`
+  (`order.service.ts` doesn't accept a `couponCode` at checkout yet, so
+  there's nowhere for a real redemption to be finalized). Treat it as a
+  preview/validate call for now, not a "redeem" call.
