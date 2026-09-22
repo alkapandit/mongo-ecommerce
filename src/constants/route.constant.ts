@@ -8,4 +8,5 @@ export const ROUTES = {
   CART: "/cart",
   ORDER: "/order",
   BANNER: "/banner",
+  WISHLIST: "/wishlist",
 };

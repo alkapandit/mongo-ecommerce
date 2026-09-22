@@ -16,10 +16,11 @@ request is added to that module's collection file.
 | `Cart.postman_collection.json` | `src/modules/cart` |
 | `Order.postman_collection.json` | `src/modules/orders` |
 | `Banner.postman_collection.json` | `src/modules/banner` |
+| `Wishlist.postman_collection.json` | `src/modules/wishlists` |
 | `E-Commerce-App-Local.postman_environment.json` | shared variables (`baseUrl`, `accessToken`, and the various `*Id`s) used by **all** of the collections above |
 
-`discounts`, `notifications`, `payments`, `reviews`, and `wishlists` don't
-have a collection file yet — as of now every file in each of those modules
+`discounts`, `notifications`, `payments`, and `reviews` don't have a
+collection file yet — as of now every file in each of those modules
 (`routes`, `controller`, `service`, `validation`, `types`) is still empty
 scaffolding with no working code, so there's nothing real to call. One will
 be added for each as it's actually implemented and mounted in `src/app.ts`.
@@ -62,6 +63,8 @@ To test seller-only endpoints (`Order > Get Seller Orders`,
 5. `Cart > Add Item To Cart` (saves `{{cartItemId}}`)
 6. `Order > Place Order` (saves `{{orderId}}`)
 7. `Order > Get My Orders`, `Get Order By Id`, `Cancel Order`, etc.
+8. `Wishlist > Add To Wishlist` / `Get My Wishlist` / `Remove From Wishlist`
+   (uses the same `{{productId}}`)
 
 Most "create" requests have a test script that saves the new document's id
 into the environment automatically, so later requests — even in a different
@@ -84,3 +87,6 @@ Called out in the relevant request's own description too:
 - **`Banner > Create/Update/Delete`** require the logged-in user's role to
   be `ADMIN`. Nothing in the app currently signs a user up as `ADMIN` — set
   a test user's `role` to `"ADMIN"` directly in MongoDB to try these.
+- **`Wishlist > Remove From Wishlist`** takes the **product's** id in the
+  URL (`DELETE /wishlist/:productId`), not the wishlist item's own `_id` —
+  pass the same `{{productId}}` you added, not `{{wishlistItemId}}`.

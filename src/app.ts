@@ -10,6 +10,7 @@ import addressRoutes from "./modules/address/address.routes";
 import productRoutes from "./modules/products/product.routes";
 import categoryRoutes from "./modules/category/category.routes";
 import bannerRoutes from "./modules/banner/banner.routes";
+import wishlistRoutes from "./modules/wishlists/wishlist.routes";
 import swaggerUiOptions, { openApiYamlPath } from "./config/swagger";
 import { errorHandler } from "./common/middlewares/errorHandler.middleware";
 
@@ -49,6 +50,7 @@ app.use(`${ROUTES.API_VERSION}${ROUTES.ADDRESS}`, addressRoutes);
 app.use(`${ROUTES.API_VERSION}${ROUTES.CART}`, cartRoutes);
 app.use(`${ROUTES.API_VERSION}${ROUTES.ORDER}`, orderRoutes);
 app.use(`${ROUTES.API_VERSION}${ROUTES.BANNER}`, bannerRoutes);
+app.use(`${ROUTES.API_VERSION}${ROUTES.WISHLIST}`, wishlistRoutes);
 
 app.use(errorHandler);
 
