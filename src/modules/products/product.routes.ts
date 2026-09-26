@@ -13,8 +13,10 @@ import { verifyJWT } from "../../common/middlewares/auth.middleware";
 
 const router = Router();
 
-router.get("/", verifyJWT, ProductController.getAllProducts);
-router.get("/:id", verifyJWT, validateParam, ProductController.getProductById);
+// Public: anyone can browse the catalog without an account, same as any
+// storefront. Only the mutation routes below require auth.
+router.get("/", ProductController.getAllProducts);
+router.get("/:id", validateParam, ProductController.getProductById);
 router.post(
   "/add",
   verifyJWT,

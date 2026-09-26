@@ -58,7 +58,15 @@ export const register = async (data: RegisterInput) => {
       ...(type === "buyer" && { buyer: {} }),
     });
 
-    return user;
+    // Never return passwordHash (or other internal fields) to the client.
+    return {
+      id: user._id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      phone: user.phone,
+      role: user.role,
+    };
   } catch (error) {
     console.error("Register Error:", error);
 
@@ -112,7 +120,13 @@ export const login = async (data: LoginInput) => {
     await storeRefreshToken(user.id, hashRefreshToken);
 
     return {
-      user: { email: user?.email, role: user?.role },
+      user: {
+        id: user._id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+      },
       accessToken,
       refreshToken,
     };

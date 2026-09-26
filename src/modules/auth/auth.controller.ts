@@ -45,7 +45,21 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
   });
 });
 
-export const logout = asyncHandler(async (req: Request, res: Response) => {});
+export const logout = asyncHandler(async (req: Request, res: Response) => {
+  const userId = (req as any).user.id;
+  await AuthService.logout(userId);
+
+  res.clearCookie("accessToken");
+  res.clearCookie("refreshToken");
+
+  sendResponse({
+    res,
+    data: null,
+    success: true,
+    statusCode: HTTP_STATUS.OK,
+    message: "Logged out successfully.",
+  });
+});
 
 export const refreshToken = asyncHandler(
   async (req: Request, res: Response) => {

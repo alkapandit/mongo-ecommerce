@@ -1,6 +1,7 @@
 import { Router } from "express";
 import * as AuthController from "./auth.controller";
 import { validateBody } from "../../common/middlewares/validation.middleware";
+import { verifyJWT } from "../../common/middlewares/auth.middleware";
 
 import {
   loginValidationSchema,
@@ -20,6 +21,7 @@ router.post(
   AuthController?.login,
 );
 router.post("/refreshToken", AuthController?.refreshToken);
+router.post("/logout", verifyJWT, AuthController.logout);
 router.post("/send-email-otp", AuthController.sendEmailOtp);
 router.post("/verify-email-otp", AuthController.verifyEmailOtp);
 router.post("/send-phone-otp", AuthController.sendPhoneOtp);

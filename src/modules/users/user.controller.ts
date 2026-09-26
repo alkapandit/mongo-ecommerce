@@ -5,7 +5,8 @@ import { sendResponse } from "../../common/utils/apiResponse.util";
 import { asyncHandler } from "../../common/utils/asyncHandler.util";
 
 export const getProfile = asyncHandler(async (req: Request, res: Response) => {
-  const user = await UserService.getUserById(req.body?.userId);
+  const userId = (req as any).user.id;
+  const user = await UserService.getUserById(userId);
   sendResponse({
     res,
     data: user,
@@ -17,7 +18,8 @@ export const getProfile = asyncHandler(async (req: Request, res: Response) => {
 
 export const updateProfile = asyncHandler(
   async (req: Request, res: Response) => {
-    const user = await UserService.updateProfile(req.body?.userId, req.body);
+    const userId = (req as any).user.id;
+    const user = await UserService.updateProfile(userId, req.body);
     sendResponse({
       res,
       data: user,

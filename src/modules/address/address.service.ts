@@ -14,10 +14,8 @@ export const getAllAddress = async (id: string) => {
 
   const result = await Address.find({ userId: id });
 
-  if (!result || result.length === 0) {
-    throw new ApiError(404, "No Address found!");
-  }
-
+  // A brand-new user with zero saved addresses is a normal state, not an
+  // error -- same convention as the cart/wishlist "empty" responses.
   await redis.set(
     cacheKey,
     JSON.stringify(result),

@@ -251,6 +251,25 @@
       "response": []
     },
     {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/auth/logout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "logout"
+          ]
+        },
+        "description": "Requires Authorization. Invalidates the stored refresh token server-side and clears the accessToken/refreshToken cookies."
+      },
+      "response": []
+    },
+    {
       "name": "Verify Phone OTP",
       "auth": {
         "type": "noauth"

@@ -12,7 +12,9 @@ import { verifyJWT } from "../../common/middlewares/auth.middleware";
 
 const router = Router();
 
-router.get("/", verifyJWT, CategoryController.getAllCategories);
+// Public: the category list drives site navigation for every visitor,
+// logged in or not.
+router.get("/", CategoryController.getAllCategories);
 router.post(
   "/create",
   verifyJWT,
@@ -25,12 +27,7 @@ router.put(
   validateBody(updateCategoryValidationSchema),
   CategoryController.updateCategory,
 );
-router.get(
-  "/:id",
-  verifyJWT,
-  validateParam,
-  CategoryController.getCategoryById,
-);
+router.get("/:id", validateParam, CategoryController.getCategoryById);
 router.delete(
   "/:id",
   verifyJWT,
