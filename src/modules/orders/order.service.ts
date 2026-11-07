@@ -4,6 +4,11 @@ import { Cart } from "../cart/cart.model";
 import { Product } from "../products/product.model";
 import { Address } from "../address/address.model";
 import redis from "../../common/config/redis";
+import {
+  cacheGet,
+  cacheSet,
+  cacheInvalidatePattern,
+} from "../../common/utils/cache.util";
 import { ApiError } from "../../common/utils/apiError.util";
 import { HTTP_STATUS } from "../../constants/httpStatus.constant";
 import {
@@ -22,12 +27,8 @@ const MY_ORDERS_CACHE_TTL_SECONDS = 30;
 
 // Exported so placeOrder / cancelOrder / updateOrderStatus can bust this
 // user's cached pages whenever their orders actually change.
-export const invalidateMyOrdersCache = async (userId: string) => {
-  const keys = await redis.keys(`orders:${userId}:*`);
-  if (keys.length) {
-    await redis.del(...keys);
-  }
-};
+export const invalidateMyOrdersCache = (userId: string) =>
+  cacheInvalidatePattern(`orders:${userId}:*`);
 
 // One stock decrement to run inside the transaction.
 type StockOp = {
@@ -325,7 +326,7 @@ export const getMyOrders = async (
   const skip = (pageNumber - 1) * limitNumber;
 
   const cacheKey = `orders:${userId}:${JSON.stringify({ pageNumber, limitNumber, status })}`;
-  const cached = await redis.get(cacheKey);
+  const cached = await cacheGet(cacheKey);
   if (cached) {
     return JSON.parse(cached);
   }
@@ -350,12 +351,7 @@ export const getMyOrders = async (
     },
   };
 
-  await redis.set(
-    cacheKey,
-    JSON.stringify(result),
-    "EX",
-    MY_ORDERS_CACHE_TTL_SECONDS,
-  );
+  await cacheSet(cacheKey, JSON.stringify(result), MY_ORDERS_CACHE_TTL_SECONDS);
 
   return result;
 };

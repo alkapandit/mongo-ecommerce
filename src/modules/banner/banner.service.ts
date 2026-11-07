@@ -1,6 +1,11 @@
 import { Banner } from "./banner.model";
 import { ApiError } from "../../common/utils/apiError.util";
-import redis from "../../common/config/redis";
+import {
+  cacheGet,
+  cacheSet,
+  cacheDel,
+  cacheInvalidatePattern,
+} from "../../common/utils/cache.util";
 import {
   BannerListQueryInput,
   CreateBannerInput,
@@ -10,12 +15,7 @@ import {
 const BANNERS_CACHE_TTL_SECONDS = 60;
 const BANNER_CACHE_TTL_SECONDS = 60;
 
-const invalidateBannersCache = async () => {
-  const keys = await redis.keys("banners:*");
-  if (keys.length) {
-    await redis.del(...keys);
-  }
-};
+const invalidateBannersCache = () => cacheInvalidatePattern("banners:*");
 
 /**
  * Public list, e.g. homepage/category banners. Optional filters for the
@@ -26,7 +26,7 @@ export const getAllBannerList = async (query: BannerListQueryInput = {}) => {
   const { active, category, placement } = query;
 
   const cacheKey = `banners:${JSON.stringify({ active, category, placement })}`;
-  const cached = await redis.get(cacheKey);
+  const cached = await cacheGet(cacheKey);
   if (cached) {
     return JSON.parse(cached);
   }
@@ -39,19 +39,14 @@ export const getAllBannerList = async (query: BannerListQueryInput = {}) => {
 
   const result = await Banner.find(where).sort({ createdAt: -1 });
 
-  await redis.set(
-    cacheKey,
-    JSON.stringify(result),
-    "EX",
-    BANNERS_CACHE_TTL_SECONDS,
-  );
+  await cacheSet(cacheKey, JSON.stringify(result), BANNERS_CACHE_TTL_SECONDS);
 
   return result;
 };
 
 export const getBannerById = async (id: string) => {
   const cacheKey = `banner:${id}`;
-  const cached = await redis.get(cacheKey);
+  const cached = await cacheGet(cacheKey);
   if (cached) {
     return JSON.parse(cached);
   }
@@ -61,12 +56,7 @@ export const getBannerById = async (id: string) => {
     throw new ApiError(404, "Banner not found");
   }
 
-  await redis.set(
-    cacheKey,
-    JSON.stringify(banner),
-    "EX",
-    BANNER_CACHE_TTL_SECONDS,
-  );
+  await cacheSet(cacheKey, JSON.stringify(banner), BANNER_CACHE_TTL_SECONDS);
 
   return banner;
 };
@@ -87,7 +77,7 @@ export const updateBanner = async (data: UpdateBannerInput) => {
     throw new ApiError(404, "Banner not found");
   }
 
-  await redis.del(`banner:${id}`);
+  await cacheDel(`banner:${id}`);
   await invalidateBannersCache();
 
   return banner;
@@ -99,7 +89,7 @@ export const deleteBanner = async (id: string) => {
     throw new ApiError(404, "Banner not found");
   }
 
-  await redis.del(`banner:${id}`);
+  await cacheDel(`banner:${id}`);
   await invalidateBannersCache();
 
   return banner;

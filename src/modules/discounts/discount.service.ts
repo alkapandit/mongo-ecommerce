@@ -1,7 +1,11 @@
 import { Discount } from "./discount.model";
 import { Cart } from "../cart/cart.model";
-import redis from "../../common/config/redis";
 import { ApiError } from "../../common/utils/apiError.util";
+import {
+  cacheGet,
+  cacheSet,
+  cacheInvalidatePattern,
+} from "../../common/utils/cache.util";
 import {
   ApplyDiscountInput,
   CreateDiscountInput,
@@ -12,12 +16,7 @@ import {
 const MAX_DISCOUNTS_PAGE_LIMIT = 50;
 const DISCOUNTS_CACHE_TTL_SECONDS = 60;
 
-const invalidateDiscountsCache = async () => {
-  const keys = await redis.keys("discounts:*");
-  if (keys.length) {
-    await redis.del(...keys);
-  }
-};
+const invalidateDiscountsCache = () => cacheInvalidatePattern("discounts:*");
 
 /** Admin: paginated list, optional isActive / code-substring filter. */
 export const getAllDiscounts = async (query: DiscountListQueryInput) => {
@@ -28,7 +27,7 @@ export const getAllDiscounts = async (query: DiscountListQueryInput) => {
   const skip = (pageNumber - 1) * limitNumber;
 
   const cacheKey = `discounts:${JSON.stringify({ pageNumber, limitNumber, isActive, search })}`;
-  const cached = await redis.get(cacheKey);
+  const cached = await cacheGet(cacheKey);
   if (cached) {
     return JSON.parse(cached);
   }
@@ -56,12 +55,7 @@ export const getAllDiscounts = async (query: DiscountListQueryInput) => {
     },
   };
 
-  await redis.set(
-    cacheKey,
-    JSON.stringify(result),
-    "EX",
-    DISCOUNTS_CACHE_TTL_SECONDS,
-  );
+  await cacheSet(cacheKey, JSON.stringify(result), DISCOUNTS_CACHE_TTL_SECONDS);
 
   return result;
 };

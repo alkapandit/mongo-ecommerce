@@ -15,7 +15,11 @@ const startServer = async () => {
     await connectDB();
     console.log("✅ Database Connected (MongoDB)");
 
-    await redis.ping();
+    try {
+      await redis.ping();
+    } catch (error) {
+      console.error("⚠️ Redis unavailable at startup, continuing without it", error);
+    }
 
     app.listen(PORT, () => {
       console.log(`🚀 Server running on http://localhost:${PORT}`);
