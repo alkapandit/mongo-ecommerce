@@ -6,7 +6,7 @@ import {
   generateAccessToken,
   generateRefreshToken,
   storeRefreshToken,
-  getStoredRefreshToken,
+  verifyStoredRefreshToken,
   deleteRefreshToken,
 } from "../../common/utils/token.util";
 import { User } from "../users/user.model";
@@ -115,9 +115,7 @@ export const login = async (data: LoginInput) => {
       throw new ApiError(500, "Error in generating refresh and access token!");
     }
 
-    const hashRefreshToken = await bcrypt.hash(refreshToken, 10);
-
-    await storeRefreshToken(user.id, hashRefreshToken);
+    await storeRefreshToken(user.id, refreshToken);
 
     return {
       user: {
@@ -157,14 +155,13 @@ export const refreshToken = async (data: any) => {
       process.env.REFRESH_TOKEN_SECRET!,
     ) as { userId: string };
 
-    const storedHash = await getStoredRefreshToken(decoded.userId);
-    if (!storedHash) {
-      throw new ApiError(401, "Refresh token expired or invalid!");
-    }
+    const isActiveSession = await verifyStoredRefreshToken(
+      decoded.userId,
+      refreshToken,
+    );
 
-    const isValid = await bcrypt.compare(refreshToken, storedHash);
-    if (!isValid) {
-      throw new ApiError(401, "Invalid refresh token!");
+    if (!isActiveSession) {
+      throw new ApiError(401, "Refresh token expired or invalid!");
     }
 
     const newAccessToken = generateAccessToken(decoded?.userId);
@@ -191,9 +188,14 @@ export const sendEmailOtp = async (email: string) => {
     throw new ApiError(404, "Email does not exist!");
   }
 
-  try {
-    const otp = generateOTP().toString();
+  const otp = generateOTP().toString();
 
+  // Store before sending: a delivered code that was never persisted can never
+  // be verified. If delivery then fails we roll the code back and report it,
+  // rather than leaving the caller to think an unusable OTP is on its way.
+  await setOtp(`email:${email}`, otp);
+
+  try {
     const otpSent = await transporter.sendMail({
       from: process.env.EMAIL_USER,
       to: email,
@@ -211,11 +213,17 @@ export const sendEmailOtp = async (email: string) => {
       throw new ApiError(500, "Email could not be delivered");
     }
 
-    await setOtp(`email:${email}`, otp);
-
     return { email };
   } catch (error) {
-    console.log("error: ", error);
+    await deleteOtp(`email:${email}`);
+
+    console.error("Send email OTP error:", error);
+
+    if (error instanceof ApiError) {
+      throw error;
+    }
+
+    throw new ApiError(500, "Could not send the verification code.");
   }
 };
 

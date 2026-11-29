@@ -3,10 +3,11 @@ import { Order } from "./order.model";
 import { Cart } from "../cart/cart.model";
 import { Product } from "../products/product.model";
 import { Address } from "../address/address.model";
-import redis from "../../common/config/redis";
 import {
   cacheGet,
   cacheSet,
+  cacheSetNx,
+  cacheDel,
   cacheInvalidatePattern,
 } from "../../common/utils/cache.util";
 import { ApiError } from "../../common/utils/apiError.util";
@@ -77,7 +78,7 @@ export const placeOrder = async (userId: string, data: PlaceOrderInput) => {
   const idemCacheKey = scopedKey ? `order:idem:${scopedKey}` : null;
 
   if (idemCacheKey) {
-    const cached = await redis.get(idemCacheKey);
+    const cached = await cacheGet(idemCacheKey);
 
     if (cached === IDEMPOTENCY_IN_FLIGHT) {
       throw new ApiError(
@@ -92,12 +93,12 @@ export const placeOrder = async (userId: string, data: PlaceOrderInput) => {
     }
 
     // Reserve the key so a double-click cannot run two placements at once.
-    const reserved = await redis.set(
+    // If Redis is down this reserves nothing and we fall through to the
+    // unique index on Order.idempotencyKey, handled at the 11000 catch below.
+    const reserved = await cacheSetNx(
       idemCacheKey,
       IDEMPOTENCY_IN_FLIGHT,
-      "EX",
       IDEMPOTENCY_TTL_SECONDS,
-      "NX",
     );
 
     if (!reserved) {
@@ -276,10 +277,9 @@ export const placeOrder = async (userId: string, data: PlaceOrderInput) => {
       if (error?.code === 11000 && scopedKey) {
         const existing = await Order.findOne({ idempotencyKey: scopedKey });
         if (existing) {
-          await redis.set(
+          await cacheSet(
             idemCacheKey!,
             existing._id.toString(),
-            "EX",
             IDEMPOTENCY_TTL_SECONDS,
           );
           return existing;
@@ -291,10 +291,9 @@ export const placeOrder = async (userId: string, data: PlaceOrderInput) => {
     }
 
     if (idemCacheKey) {
-      await redis.set(
+      await cacheSet(
         idemCacheKey,
         createdOrder._id.toString(),
-        "EX",
         IDEMPOTENCY_TTL_SECONDS,
       );
     }
@@ -303,9 +302,9 @@ export const placeOrder = async (userId: string, data: PlaceOrderInput) => {
   } catch (error) {
     // Release the reservation so the client can retry after a real failure.
     if (idemCacheKey) {
-      const current = await redis.get(idemCacheKey);
+      const current = await cacheGet(idemCacheKey);
       if (current === IDEMPOTENCY_IN_FLIGHT) {
-        await redis.del(idemCacheKey);
+        await cacheDel(idemCacheKey);
       }
     }
     throw error;

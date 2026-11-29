@@ -51,7 +51,6 @@ const userSchema = new Schema(
       trim: true,
     },
     passwordHash: { type: String, required: true },
-    refreshToken: { type: String },
 
     phone: { type: String, unique: true, sparse: true },
     firstName: { type: String },

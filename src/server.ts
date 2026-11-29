@@ -5,7 +5,9 @@ dotenv.config({ path: ".env.local", override: true });
 
 import app from "./app";
 import { connectDB } from "./common/config/db";
-import redis from "./common/config/redis";
+// Imported for the side effect only: it starts connecting and logs its own
+// status. Nothing here waits on Redis -- see common/config/redis.ts.
+import "./common/config/redis";
 
 const PORT = process.env.PORT;
 
@@ -14,12 +16,6 @@ const startServer = async () => {
   try {
     await connectDB();
     console.log("✅ Database Connected (MongoDB)");
-
-    try {
-      await redis.ping();
-    } catch (error) {
-      console.error("⚠️ Redis unavailable at startup, continuing without it", error);
-    }
 
     app.listen(PORT, () => {
       console.log(`🚀 Server running on http://localhost:${PORT}`);
